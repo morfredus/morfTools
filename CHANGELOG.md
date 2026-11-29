@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.42.2] - 2026-11-29
+
+### Changed
+
+- `docs/EXPLOITATION.md`: the quick-reference table mentions the morfMonitor "Outils du parc" button (morfUpdate `clone_targets`) to update morfTools and morfPackages.
+
 ## [0.42.1] - 2026-11-26
 
 ### Fixed
