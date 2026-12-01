@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-0.42.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.42.3-blue)](CHANGELOG.md)
 
 `morfTools` is the administration project for morfSystem. The project can be moved or renamed: scripts derive the workspace root from their own location and never rely on an absolute path.
 
@@ -40,14 +40,14 @@ To call the parc commands (`morf`, `screenctl`, …) from **any directory**,
 copying the scripts out of their owning project:
 
 ```bash
-cd ~/01-Travail/morfTools    # or ~/morfSystem/morfTools
+cd ~/sandbox/morfTools    # or ~/morfSystem/morfTools
 ./activate-cli.sh            # activate the workspace of THIS copy of morfTools
 ./activate-cli.sh --status   # active workspace + managed commands
 ./activate-cli.sh --dry-run  # preview without changing anything
 ```
 
 The activated workspace is the **parent** directory of this copy of morfTools: an
-activation never mixes two roots (`01-Travail` vs `morfSystem`). It is a
+activation never mixes two roots (`sandbox` vs `morfSystem`). It is a
 **deliberate** action, independent of `install`/`update`, touching only
 `~/.local/bin` (no service, nothing under `/opt`, `/etc`, `/var/lib`). Each
 project declares its real commands in a `cli.manifest` at its root: mode `direct`
@@ -361,7 +361,7 @@ the reserved ranges, and how to resolve reported drift.
 
 ## Deployment synchronization
 
-`scripts\morfSystem\sync-to-morfsystem.ps1` (in `Codage\scripts`, outside the morfTools repository) is a Windows-specific deployment helper (PowerShell 7). It reads `ecosystem.json` and copies component content from the sandbox (`Codage\01-Travail`) to production (`Codage\morfSystem`) without copying or deleting destination `.git` directories. Nothing is deleted in production by default (it holds files that exist only there, such as local git-ignored files); `-Prune` also deletes the files removed from the sandbox, so always check `-DryRun -Prune` first. It never performs a global text replacement.
+`scripts\morfSystem\sync-to-morfsystem.ps1` (in `Codage\scripts`, outside the morfTools repository) is a Windows-specific deployment helper (PowerShell 7). It reads `ecosystem.json` and copies component content from the the sandbox folder of `Codage` to production (`Codage\01-morfSystem`) without copying or deleting destination `.git` directories. Nothing is deleted in production by default (it holds files that exist only there, such as local git-ignored files); `-Prune` also deletes the files removed from the sandbox, so always check `-DryRun -Prune` first. It never performs a global text replacement.
 
 Use a dry run first (add `-Prune` to list the files that would be deleted):
 

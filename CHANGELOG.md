@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.42.3] - 2026-12-01
+
+### Changed
+
+- Comments and documentation no longer name the former sandbox folder `01-Travail` (renamed in the workspace): the examples now say "the sandbox folder" or use a generic `sandbox` root. No code change.
+
 ## [0.42.2] - 2026-11-29
 
 ### Changed

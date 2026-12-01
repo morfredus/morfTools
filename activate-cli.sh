@@ -9,7 +9,7 @@
 # morfSystem est un ensemble de projets FRERES poses cote a cote dans une meme
 # racine de travail. Selon la machine, cette racine peut s'appeler autrement :
 #
-#     /home/user/01-Travail/          ou      /home/user/morfSystem/
+#     /home/user/sandbox/          ou      /home/user/morfSystem/
 #     |-- morfTools/                          |-- morfTools/
 #     |-- morfDashboard/                      |-- morfDashboard/
 #     `-- ...                                 `-- ...
@@ -56,7 +56,7 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # On resout le chemin reel de CE script (en suivant un eventuel lien), puis la
 # racine de travail est le parent de morfTools. Aucun chemin n'est code en dur :
-# la meme copie dans 01-Travail ou dans morfSystem donne la bonne racine.
+# la meme copie dans sandbox ou dans morfSystem donne la bonne racine.
 SOURCE="${BASH_SOURCE[0]}"
 while [ -h "$SOURCE" ]; do
   DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"

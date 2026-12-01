@@ -16,14 +16,14 @@ racine de travail. Selon la machine, cette racine peut porter des noms
 différents :
 
 ```text
-/home/user/01-Travail/            ou      /home/user/morfSystem/
+/home/user/sandbox/            ou      /home/user/morfSystem/
 ├── morfTools/                            ├── morfTools/
 ├── morfDashboard/                        ├── morfDashboard/
 ├── morfMonitor/                          ├── morfMonitor/
 └── ...                                   └── ...
 ```
 
-`01-Travail` et `morfSystem` sont deux **racines alternatives** valides. Il
+`sandbox` et `morfSystem` sont deux **racines alternatives** valides. Il
 n'existe pas de dossier intermédiaire : les projets sont directement sous la
 racine.
 
@@ -75,8 +75,8 @@ l'utilisateur**.
 Pour activer l'espace contenant une copie donnée de morfTools :
 
 ```bash
-# Utiliser les projets de 01-Travail
-cd ~/01-Travail/morfTools
+# Utiliser les projets de sandbox
+cd ~/sandbox/morfTools
 ./activate-cli.sh
 
 # ... ou basculer vers ceux de morfSystem
@@ -89,7 +89,7 @@ morfTools**. La racine est déterminée seule : c'est le dossier **parent** de
 morfTools. Aucun chemin n'est codé en dur.
 
 ```text
-/home/user/01-Travail/morfTools/activate-cli.sh   ->  racine = /home/user/01-Travail
+/home/user/sandbox/morfTools/activate-cli.sh   ->  racine = /home/user/sandbox
 /home/user/morfSystem/morfTools/activate-cli.sh   ->  racine = /home/user/morfSystem
 ```
 
@@ -98,11 +98,11 @@ morfTools. Aucun chemin n'est codé en dur.
 ## Une activation concerne tout l'espace
 
 Règle impérative : **une activation ne mélange jamais deux espaces**. Si vous
-activez `01-Travail`, toutes les commandes exposées proviennent de projets situés
-sous `01-Travail`. Il ne doit jamais être possible d'obtenir par accident :
+activez `sandbox`, toutes les commandes exposées proviennent de projets situés
+sous `sandbox`. Il ne doit jamais être possible d'obtenir par accident :
 
 ```text
-morf       -> /home/user/01-Travail/morfTools/morf.py
+morf       -> /home/user/sandbox/morfTools/morf.py
 screenctl  -> /home/user/morfSystem/morfDashboard/screenctl.py   (INTERDIT)
 ```
 
@@ -168,7 +168,7 @@ Avant de déclarer un script `direct`, testez-le depuis plusieurs emplacements :
 ```bash
 cd ~            ; screenctl status
 cd /tmp         ; screenctl status
-cd ~/01-Travail ; screenctl status
+cd ~/sandbox ; screenctl status
 ```
 
 Le comportement doit être **identique**. Une différence révèle une dépendance
@@ -193,11 +193,11 @@ ressemble à :
 #!/usr/bin/env bash
 # morfsystem-cli-wrapper/1
 # Genere par morfTools activate-cli.sh - NE PAS EDITER.
-# Workspace : /home/user/01-Travail
+# Workspace : /home/user/sandbox
 # Project   : morfDashboard
 # Source    : build.py
 # Command   : build-dashboard
-cd "/home/user/01-Travail/morfDashboard" || exit 1
+cd "/home/user/sandbox/morfDashboard" || exit 1
 exec "./build.py" "$@"
 ```
 
@@ -206,13 +206,13 @@ script en transmettant tous les arguments (`"$@"`) et en conservant le code de
 retour (`exec`). Ainsi `build-dashboard --release` équivaut exactement à :
 
 ```bash
-cd /home/user/01-Travail/morfDashboard
+cd /home/user/sandbox/morfDashboard
 ./build.py --release
 ```
 
 Une commande `project` ne cherche **jamais** un dépôt du même nom ailleurs sur la
-machine. `project=morfDashboard` avec la racine `01-Travail` signifie
-exclusivement `/home/user/01-Travail/morfDashboard`. Si ce projet ou son script
+machine. `project=morfDashboard` avec la racine `sandbox` signifie
+exclusivement `/home/user/sandbox/morfDashboard`. Si ce projet ou son script
 n'existe pas dans l'espace actif, la commande n'est simplement pas créée. Une
 absence reste une absence.
 
@@ -314,7 +314,7 @@ script :
 Il ne modifie que `~/.local/bin`, l'environnement de l'utilisateur.
 
 Réciproquement, `morf install` / `morf update` ne changent **jamais** l'espace de
-travail actif des CLI. Une fois `01-Travail` activé, il le reste jusqu'à ce que
+travail actif des CLI. Une fois `sandbox` activé, il le reste jusqu'à ce que
 vous relanciez volontairement `activate-cli.sh` depuis un autre espace.
 
 ---

@@ -2,7 +2,7 @@
 
 *Lire dans une autre langue : [English](README.md) · **Français** (ce document).*
 
-[![Version](https://img.shields.io/badge/version-0.42.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.42.3-blue)](CHANGELOG.md)
 
 `morfTools` est le projet d'administration de morfSystem. Il peut être déplacé
 ou renommé : les scripts déduisent la racine de l'espace de travail de leur
@@ -33,14 +33,14 @@ quel dossier**, `morfTools/activate-cli.sh` les expose dans `~/.local/bin` sans
 déplacer ni copier les scripts hors de leur projet :
 
 ```bash
-cd ~/01-Travail/morfTools    # ou ~/morfSystem/morfTools
+cd ~/sandbox/morfTools    # ou ~/morfSystem/morfTools
 ./activate-cli.sh            # active l'espace de CETTE copie de morfTools
 ./activate-cli.sh --status   # espace actif + commandes gérées
 ./activate-cli.sh --dry-run  # aperçu sans rien modifier
 ```
 
 L'espace activé est le dossier **parent** de cette copie de morfTools : une
-activation ne mélange jamais deux racines (`01-Travail` vs `morfSystem`). C'est
+activation ne mélange jamais deux racines (`sandbox` vs `morfSystem`). C'est
 une action **volontaire**, indépendante de `install`/`update`, qui ne touche que
 `~/.local/bin` (aucun service, rien sous `/opt`, `/etc`, `/var/lib`). Chaque
 projet déclare ses vraies commandes dans un `cli.manifest` à sa racine : mode
@@ -283,7 +283,7 @@ registres, les plages réservées et la marche à suivre en cas de dérive.
 
 `scripts\morfSystem\sync-to-morfsystem.ps1` (dans `Codage\scripts`, hors du dépôt morfTools) est un
 utilitaire de déploiement spécifique à Windows (PowerShell 7). Il lit `ecosystem.json` et copie le contenu des
-composants du bac à sable (`Codage\01-Travail`) vers la production (`Codage\morfSystem`), sans copier ni
+composants du dossier sandbox de `Codage` vers la production (`Codage\01-morfSystem`), sans copier ni
 supprimer les dossiers `.git` de destination. Par défaut rien n'est supprimé en production (elle contient des fichiers
 qui n'existent que là, par exemple des fichiers locaux ignorés par git) ; `-Prune` supprime aussi les fichiers retirés du bac à sable,
 à vérifier d'abord avec `-DryRun -Prune`. Il n'effectue jamais de remplacement de texte global.
