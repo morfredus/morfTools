@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.43.0] - 2026-12-07
+
+### Changed
+
+- Generated workflows (`gen-ci-workflows.py`): `ci.yml` and `packages.yml` now run on a push to any branch (dev, feature... and so the merge into `main`) and on a push of a `v*` tag, instead of `main`/`dev` only. A first `gate` job skips the tag run when its commit already has a successful run of the same workflow, skips the run of a same-repository pull request (the push to its branch covers it) and lets fork pull requests through. Path filters (documentation only) do not apply to tags, so a tag on a documentation commit is built. All 15 projects with workflows are regenerated.
+- `package-all.py`: a target with a `package.ci` block is never compiled locally any more, native or not. Its file comes from the successful run of the commit; the run is waited for by default (new `--no-wait` to use finished runs only; `--wait-ci` stays accepted and does nothing) and no run means a failed target, not a silent local build. `--no-ci` remains the explicit opt-out.
+- Windows CI job of the generator: the offscreen Qt plugin is deployed in `<build>/app/platforms` for desktop applications, matching the uniform build layout.
+
 ## [0.42.3] - 2026-12-01
 
 ### Changed

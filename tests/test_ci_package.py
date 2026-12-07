@@ -109,7 +109,7 @@ class CiPackageTest(unittest.TestCase):
     def test_run_in_progress_is_reported_not_built(self):
         self.runs = [{"databaseId": 8, "status": "in_progress", "conclusion": None}]
         (status, _), _ = self.fetch()
-        self.assertIn("--wait-ci", status)
+        self.assertIn("--no-wait", status)
 
     def test_finished_success_wins_over_a_run_in_progress(self):
         # e.g. the run of the branch push is done while the run of the tag is still going

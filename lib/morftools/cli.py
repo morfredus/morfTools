@@ -1018,8 +1018,8 @@ DEV_COMMANDS = {"clone", "fetch", "pull", "status", "push", "commit",
 def _packaged_by_ci(project_path) -> bool:
     """True when EVERY deliverable this machine builds natively is declared as coming
     from a CI run (`package.ci` in morfproject.json). Then the release chain's
-    preparatory compile is wasted work: package-all takes the CI package, and compiles
-    by itself (configure + build) only when no run exists for the commit.
+    preparatory compile is wasted work: package-all takes the CI package and never compiles it
+    (no run for the commit = the target fails).
 
     A project without a morfproject.json, a service, or a firmware is never skipped.
     """
@@ -1314,7 +1314,7 @@ def main(argv: list | None = None) -> int:
 
         if args.command == "build" and args.skip_ci_packaged and _packaged_by_ci(project.path):
             print(f"[SKIP] {project.local_name}: its packages for this machine come from "
-                  "a CI run (package-all builds locally only if no run is found)")
+                  "a CI run (package-all downloads it and never builds it locally)")
             continue
 
         try:

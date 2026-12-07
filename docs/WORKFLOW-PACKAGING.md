@@ -329,28 +329,32 @@ Pour chaque cible qui porte un bloc `ci`, dans l'ordre :
 2. sinon, un run **réussi** du workflow est cherché pour le commit exact extrait (`HEAD`).
    Un run d'un autre commit ou en échec n'est jamais utilisé. L'artefact est téléchargé,
    renommé au nom public et reçoit son `.metadata.json`, qui consigne le run (`ci.run_id`) ;
-3. sinon, la cible est compilée en local comme avant. Une cible non native pour la machine
-   (Windows depuis WSL, arm64 depuis un x86_64) est alors ignorée : seul un run CI peut la fournir.
+3. sinon la cible **échoue** : un paquet qui a un bloc `ci` n'est jamais compilé en local, natif ou
+   non. Pousser la branche, fusionner vers `main`, pousser le tag ou lancer `packages.yml` à la main
+   (*Actions > Packages > Run workflow*), puis relancer.
 
-Options : `--no-ci` compile tout en local ; `--wait-ci` attend le run du commit (même s'il n'est pas
-encore apparu, 90 s au plus après la création du tag) **pour les cibles que la machine ne sait pas
-compiler** ; une cible native se compile plus vite qu'elle n'attend le run, elle ne prend donc le
-paquet CI que si le run est déjà terminé. Les chaînes de release passent `--wait-ci`, et `morf dev build --skip-ci-packaged` à l'étape 3/5 :
-un projet dont tous les livrables natifs viennent de la CI n'est pas compilé en préparation (le
-packaging le compile de lui-même si aucun run n'existe). Pour éviter
-toute compilation locale d'une cible native, laisser `packages.yml` finir sur le commit (il tourne à chaque
-push sur `main`, ou en lancement manuel) avant la chaîne : un run réussi du commit est utilisé
-tout de suite, même si un autre run du même commit est encore en cours. Les artefacts GitHub expirent (14 jours pour ComponentHub) : passé
-ce délai, la compilation locale reprend. Le nom d'artefact et le motif `file` doivent
+Le run du commit est attendu par défaut, même s'il n'est pas encore apparu (90 s au plus après un
+push ou la création du tag). Options : `--no-wait` ne regarde que les runs déjà terminés ;
+`--no-ci` est la sortie explicite : tout compiler en local. `--wait-ci`, ancien nom du comportement
+par défaut, reste accepté. Les chaînes de release passent `morf dev build --skip-ci-packaged` à
+l'étape 3/5 : un projet dont tous les livrables natifs viennent de la CI n'est pas compilé en
+préparation. Un run réussi du commit est utilisé tout de suite, même si un autre run du même commit
+est encore en cours. Les artefacts GitHub expirent (14 jours pour ComponentHub) : passé ce délai,
+relancer `packages.yml` sur le commit. Le nom d'artefact et le motif `file` doivent
 correspondre à ce que le workflow publie (`{version}` est remplacé par le contenu de `VERSION`).
 
 ## Workflows GitHub Actions des projets (générés)
 
 Les workflows de tous les projets sont **générés** par `scripts/gen-ci-workflows.py` : on corrige
 le générateur, jamais un `ci.yml` à la main. Pour chaque projet qui déclare des cibles de paquets
-dans `morfproject.json`, il écrit `.github/workflows/ci.yml` (compile et lance `ctest` à chaque
-pull request : Ubuntu 24.04 = Qt 6.4, Linux arm64, Windows MSYS2 UCRT64), `.github/workflows/packages.yml`
-(les paquets, à chaque push sur `main` ou en lancement manuel), `scripts/ci/build-deb-container.sh`
+dans `morfproject.json`, il écrit `.github/workflows/ci.yml` (compile et lance `ctest` : Ubuntu 24.04 = Qt 6.4, Linux arm64, Windows MSYS2 UCRT64),
+`.github/workflows/packages.yml` (les paquets, en artefacts). Les deux se déclenchent à chaque push
+sur une branche (dev, feature... donc au merge vers `main`) et au push d'un tag `v*` **dont le commit
+n'a pas encore de run réussi** (un job `gate` le vérifie : un tag posé sur le commit déjà construit
+par le merge ne relance rien) ; une pull request d'une branche du dépôt n'est pas relancée (le push
+de la branche l'a déjà couverte), seule celle d'un fork l'est. Les filtres de chemins (documentation
+seule) ne valent pas pour les tags, donc un tag posé sur un commit de documentation est construit.
+Le script écrit aussi `scripts/ci/build-deb-container.sh`
 (le `.deb` construit dans un conteneur Debian Trixie, comme celui du Pi) et le bloc `package.ci`
 de chaque cible. Les dépendances de compilation viennent du `CMakeLists.txt` du projet
 (`find_package`), sans liste à tenir à la main.

@@ -25,24 +25,26 @@ already indexed.
 
 
     python3 package-all.py [--sync] [--dry-run] [--force] [--out DIR] [--only NAME ...]
-                           [--with-arm64-cross] [--no-ci] [--wait-ci]
+                           [--with-arm64-cross] [--no-ci] [--no-wait]
 
-CI artifacts (optional, per target). A target whose ``package.ci`` block names a
-GitHub Actions workflow and an artifact is first looked up in the SUCCESSFUL run of
-that workflow for the exact commit being released; the file is downloaded into the
-shared dist, renamed to the public packaging name and given a provenance sidecar
-(with the run id). When there is no such run (or ``--no-ci``), the target is built
-locally exactly as before. A target not native to this machine is then skipped: only
-a CI run can supply it. A project without any ``ci`` block is untouched.
+CI artifacts (per target). A target whose ``package.ci`` block names a GitHub Actions
+workflow and an artifact is NEVER compiled here: its file is downloaded from the
+SUCCESSFUL run of that workflow for the exact commit being released, into the shared
+dist, renamed to the public packaging name and given a provenance sidecar (with the
+run id). The run is waited for (also while it has not appeared yet, up to 90 s after a
+push or a tag); no successful run for the commit is a failure, never a silent local
+build. ``--no-ci`` is the explicit opt-out: build everything locally. A project without
+any ``ci`` block is untouched.
 
     "package": { "format": "deb", "architecture": "arm64",
                  "ci": { "workflow": "packages.yml",
                          "artifact": "componenthub-deb-arm64",
                          "file": "componenthub_{version}_arm64.deb" } }
 
-``--wait-ci`` waits for the run of that commit (also while it has not appeared yet, up
-to 90 s after a tag push) -- but only for targets this machine cannot build; a native
-target is quicker to compile than to wait for. The workflow is never started here.
+``--no-wait`` only looks at runs that are already finished instead of waiting for the
+run of the commit. The workflow is never started here: pushing the branch, merging into
+main or pushing the tag starts it (a tag only runs when its commit has no successful
+run yet), or run it by hand (Actions > Packages > Run workflow).
 
 ``--with-arm64-cross`` additionally cross-builds each project's Linux arm64 target
 from an x86_64 Linux host (WSL): it widens the selection, and the project's own
@@ -522,7 +524,7 @@ def _package_project_script(project, target, out: Path, version: str, dry: bool)
 
 
 _CI_DOWNLOADS: dict = {}
-CI_GRACE_SECONDS = 90   # how long --wait-ci waits for a run to APPEAR for the commit
+CI_GRACE_SECONDS = 90   # how long the wait for a run to APPEAR for the commit
 
 
 def _git_head(project_path: Path) -> str | None:
@@ -587,7 +589,7 @@ def _ci_run_for_commit(project, workflow: str, sha: str, wait: bool) -> tuple:
     if success(runs) is not None:
         return repo, success(runs), ""
     if any(r.get("status") != "completed" for r in runs):
-        return repo, None, "a CI run is still in progress (use --wait-ci)"
+        return repo, None, "a CI run is still in progress (do not pass --no-wait)"
     return repo, None, f"no successful {workflow} run for {sha[:8]}"
 
 
@@ -679,9 +681,9 @@ def main(argv=None) -> int:
                         help="restrict to these project names")
     parser.add_argument("--no-ci", action="store_true",
                         help="never take a package from a GitHub Actions run: build locally")
-    parser.add_argument("--wait-ci", action="store_true",
-                        help="wait (up to the end of the run) for a CI package of a "
-                             "target this machine cannot build; native targets are never waited for")
+    parser.add_argument("--no-wait", action="store_true",
+                        help="do not wait for the CI run of the commit, use finished runs only")
+    parser.add_argument("--wait-ci", action="store_true", help=argparse.SUPPRESS)  # obsolete: now the default
     parser.add_argument("--with-arm64-cross", action="store_true",
                         help="ALSO cross-build each project's Linux arm64 target from "
                              "an x86_64 Linux host (WSL). Needs a prepared sysroot "
@@ -814,12 +816,9 @@ def main(argv=None) -> int:
             print(f"  {target.name} -> provider {target.provider}, "
                   f"format {target.package.get('format')}")
             if target.package.get("ci") and not args.no_ci:
-                # Waiting only pays off for a target this machine cannot build: a native one
-                # is quicker to compile than to wait for the run, so it takes the CI package
-                # only when the run is already finished.
+                # A target that a CI run supplies is never compiled here, native or not.
                 ci_status, ci_artifact = _fetch_ci_package(
-                    project, target, out, version, args.dry_run,
-                    args.wait_ci and target in ci_only)
+                    project, target, out, version, args.dry_run, not args.no_wait)
                 if ci_status in ("built", "planned"):
                     ci_result = ci_status
                     if ci_status == "built":
@@ -833,10 +832,12 @@ def main(argv=None) -> int:
                         failed += 1
                     continue
                 print(f"    CI: {ci_status}")
-                if target in ci_only:
-                    print("    -> skipped (not native here, no CI package)")
-                    skipped += 1
-                    continue
+                print("    -> FAILED (no CI package for this commit: push the branch, merge, "
+                      "push the tag or run the Packages workflow, then retry; --no-ci builds "
+                      "locally)" if not args.dry_run else "    -> no CI package yet (dry-run)")
+                if not args.dry_run:
+                    failed += 1
+                continue
             before = set(out.glob(f"*.{target.package.get('format')}")) if out.exists() else set()
             if target.package.get("format") == "source-bundle":
                 # Projet non compilé : c'est le service.py du projet qui sait
