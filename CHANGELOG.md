@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.43.1] - 2026-12-07
+
+### Fixed
+
+- `package-all.py`: the CI run chosen for a release must have artifacts. The run of a `v*` tag whose commit already had a successful run is skipped by the `gate` job: it ends `success` with every job skipped and no artifact, was picked as the newest successful run and made every download fail ("artifact missing or expired"). Runs without artifacts are now ignored, so the run of the merge into `main` is used. Regression test added.
+
 ## [0.43.0] - 2026-12-07
 
 ### Changed

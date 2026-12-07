@@ -561,9 +561,19 @@ def _ci_run_for_commit(project, workflow: str, sha: str, wait: bool) -> tuple:
         except json.JSONDecodeError:
             return []
 
+    def has_artifacts(run_id) -> bool:
+        # Le run d'un tag dont le commit a deja un run reussi est "gate" : ses jobs sont
+        # skipped, sa conclusion est success, mais il ne produit aucun artefact. Le prendre
+        # pour le run source ferait echouer le telechargement (artifact missing).
+        raw = _gh(["api", f"repos/{repo}/actions/runs/{run_id}/artifacts",
+                   "--jq", ".total_count"], project.path)
+        return bool(raw) and raw.strip().isdigit() and int(raw) > 0
+
     def success(found):
-        ok = [r for r in found if r.get("conclusion") == "success"]
-        return ok[0]["databaseId"] if ok else None
+        for r in found:
+            if r.get("conclusion") == "success" and has_artifacts(r["databaseId"]):
+                return r["databaseId"]
+        return None
 
     runs = listing()
     # A finished successful run wins at once, whatever else is running for the commit

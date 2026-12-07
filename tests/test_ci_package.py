@@ -55,6 +55,7 @@ class CiPackageTest(unittest.TestCase):
         self.runs = [{"databaseId": 42, "status": "completed", "conclusion": "success"}]
         self.files = {f"componenthub_{VERSION}_arm64.deb": b"deb-bytes"}
         self.download_ok = True
+        self.no_artifacts = set()  # ids de runs "gates" : success mais sans artefact
         package_all._CI_DOWNLOADS.clear()
         self._gh, self._head = package_all._gh, package_all._git_head
         package_all._git_head = lambda path: SHA
@@ -70,6 +71,9 @@ class CiPackageTest(unittest.TestCase):
         if args[:2] == ["run", "list"]:
             assert SHA in args, "the run must be looked up by the released commit"
             return json.dumps(self.runs)
+        if args[0] == "api" and "/artifacts" in args[1]:
+            run_id = int(args[1].split("/")[-2])
+            return "0" if run_id in self.no_artifacts else "3"
         if args[:2] == ["run", "download"]:
             if not self.download_ok:
                 return None
@@ -93,6 +97,16 @@ class CiPackageTest(unittest.TestCase):
     def test_run_id_is_recorded_for_provenance(self):
         target = FakeTarget(CI)
         self.fetch(target)
+        self.assertEqual(target.package["_ci_run"]["run_id"], 42)
+
+    def test_gated_tag_run_without_artifacts_is_skipped(self):
+        # Le run du tag (gate, jobs skipped) est le plus recent mais n'a rien a telecharger.
+        self.runs = [{"databaseId": 43, "status": "completed", "conclusion": "success"},
+                     {"databaseId": 42, "status": "completed", "conclusion": "success"}]
+        self.no_artifacts = {43}
+        target = FakeTarget(CI)
+        (status, _), _ = self.fetch(target)
+        self.assertEqual(status, "built")
         self.assertEqual(target.package["_ci_run"]["run_id"], 42)
 
     def test_no_run_for_the_commit_is_unavailable(self):
