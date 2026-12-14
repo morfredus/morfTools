@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.43.2] - 2026-12-15
+
+### Added
+
+- morfGateway registered in the parc registry (port 8795) and listed in the operations guide.
+
 ## [0.43.1] - 2026-12-07
 
 ### Fixed
