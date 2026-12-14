@@ -11,6 +11,7 @@
     "morfBeacon",
     "morfCollector",
     "morfDeploy",
+    "morfGateway",
     "morfMonitor",
     "morfNotify",
     "morfPackages",
@@ -119,6 +120,13 @@
         "note": "Analysis engine."
       },
       {
+        "project": "morfGateway",
+        "http": 8795,
+        "config": "config/morfgateway.example.json",
+        "key": "http_port",
+        "note": "Passerelle generique : decouvre les services du parc (capacites) et relaie leurs donnees en lecture seule. Aucune logique metier."
+      },
+      {
         "project": "morfTemplateService",
         "http": 8901,
         "config": "config/morftemplate.example.json",
@@ -218,6 +226,7 @@
       "MeteoHub",
       "GatewayLab",
       "morfAnalytics",
+      "morfGateway",
       "morfMonitor",
       "morfNotify",
       "morfPhoto",
