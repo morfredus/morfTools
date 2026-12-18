@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.43.3] - 2026-12-18
+
+### Removed
+
+- GatewayLab (archived, replaced by LanAtlas) removed from the parc registry (`ecosystem.json`: projects and vendored beacon consumers) and from the docs.
+
 ## [0.43.2] - 2026-12-15
 
 ### Added

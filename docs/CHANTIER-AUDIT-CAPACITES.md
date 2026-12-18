@@ -101,7 +101,6 @@ quand un projet ne rentre pas dans le moule morfdeploy.
 | ComponentHub | app desktop Qt            | build (GUI, sauté si headless)           |
 | PhotoHub     | app desktop Qt            | build (GUI)                              |
 | SiteWatch    | app desktop Qt            | build (GUI)                              |
-| GatewayLab   | firmware ESP32 (PlatformIO)| build `pio run` ; flash manuel          |
 | MeteoHub     | firmware ESP32 (PlatformIO)| build `pio run` ; flash manuel          |
 
 Implication pour `deploy` (§6) : la sélection interactive `[x] composant` ne

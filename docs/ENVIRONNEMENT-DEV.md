@@ -162,7 +162,7 @@ Qt-only. Ne jamais la laisser sur le `PATH` ni dans `CMAKE_PREFIX_PATH` à côt�
 
 ---
 
-## 4. Firmware ESP32 (GatewayLab, MeteoHub)
+## 4. Firmware ESP32 (MeteoHub)
 
 Ces deux projets se compilent avec **PlatformIO**, pas CMake :
 
@@ -217,7 +217,6 @@ relancer.
 | ComponentHub | app | Widgets | **nlohmann_json** | - |
 | PhotoHub | app | Widgets, Network | - | - |
 | SiteWatch | app | Widgets, Charts, Network | **libssh2, zlib, nlohmann_json**, pkg-config | - |
-| GatewayLab | firmware | (PlatformIO) | - | - |
 | MeteoHub | firmware | (PlatformIO) | - | - |
 
 morfDeploy, morfSystem, morfDashboard n'ont pas d'étape de compilation C++ (socle

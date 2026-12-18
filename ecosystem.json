@@ -4,7 +4,6 @@
   "cloneUrlTemplate": "git@github.com:morfredus/{name}.git",
   "projects": [
     "ComponentHub",
-    "GatewayLab",
     "LanAtlas",
     "MeteoHub",
     "morfAnalytics",
@@ -224,7 +223,6 @@
       "PhotoHub",
       "SiteWatch",
       "MeteoHub",
-      "GatewayLab",
       "morfAnalytics",
       "morfGateway",
       "morfMonitor",

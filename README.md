@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-0.43.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.43.3-blue)](CHANGELOG.md)
 
 `morfTools` is the administration project for morfSystem. The project can be moved or renamed: scripts derive the workspace root from their own location and never rely on an absolute path.
 
@@ -253,7 +253,7 @@ declare the selected preset is reported as `[SKIP]` and does not fail the run.
 redirected input) both commands list the valid values and exit with status 2
 instead of guessing.
 
-`ecosystem.json` always contains canonical production names, including `GateWayLab`; production tools use these names without modification.
+`ecosystem.json` always contains canonical production names; production tools use these names without modification.
 
 ## Configuration
 

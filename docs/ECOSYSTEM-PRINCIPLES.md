@@ -142,7 +142,7 @@ séparé**, dont c'est l'unique responsabilité (principe 1).
 
 Ce composant porte la sécurité, l'authentification et l'établissement de la
 connexion. Les services existants - morfMonitor, morfAnalytics, morfNotify,
-MeteoHub, GatewayLab et les suivants - **exposent exactement les mêmes
+MeteoHub et les suivants - **exposent exactement les mêmes
 interfaces qu'aujourd'hui** et ignorent totalement qu'ils sont consultés depuis
 Internet.
 
@@ -163,7 +163,6 @@ ne contient pas que des tableaux de bord en lecture :
 | Service | Surface d'administration exposée sans authentification |
 | --- | --- |
 | MeteoHub | Mise à jour OTA du firmware, gestionnaire de fichiers |
-| GatewayLab | Configuration WiFi, débogage |
 | morfNotify | Émission de courriels et de messages Telegram |
 
 Ce constat ne remet pas en cause le choix - il le qualifie. La séparation des

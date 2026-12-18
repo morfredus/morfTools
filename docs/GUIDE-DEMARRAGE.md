@@ -24,7 +24,7 @@ tourne tout seul.
                      └──────────▲─────────┘
                                 │  entend les annonces (morfbeacon/1)
         ┌───────────┬───────────┼───────────┬───────────┐
-    morfSync    morfSensor  morfNotify   MeteoHub   GatewayLab
+    morfSync    morfSensor  morfNotify   MeteoHub
         └───────────┴───────────┴───────────┴───────────┘
               chacun tourne seul, et annonce sa présence
 ```
@@ -80,12 +80,11 @@ sans cloud :
 | **ComponentHub** | Mémoire technique d'un atelier d'électronique : inventaire des composants, modules, outils, stocks et emplacements | s'annonce, **synchronise** (morfSync) |
 | **SiteWatch** | Administration et supervision de sites web, application Qt multiplateforme | s'annonce (morfBeacon) |
 | **MeteoHub** | Station météo ESP32-S3 : capteurs, prévisions et journaux sur écran OLED et page web embarquée | s'annonce (morfBeacon) |
-| **GatewayLab** | Passerelle ESP32-S3 qui découvre et historise les équipements du réseau local | s'annonce (morfBeacon) |
 
 Aucune n'a **besoin** du parc pour fonctionner - c'est le principe d'autonomie,
 dans les deux sens. Mais lorsqu'il est là, il les enrichit : ComponentHub
-retrouve ses données sur une autre machine par morfSync, MeteoHub et GatewayLab
-deviennent visibles et surveillables depuis morfMonitor, SiteWatch signale sa
+retrouve ses données sur une autre machine par morfSync, MeteoHub
+devient visible et surveillables depuis morfMonitor, SiteWatch signale sa
 présence au reste du réseau. **Le parc n'est pas une fin en soi : c'est ce qui
 relie et surveille vos applications.**
 
@@ -378,7 +377,7 @@ Vous y trouverez, en six onglets :
 | Diagnostic | anomalies détectées, cause du dernier redémarrage, état de la config partagée |
 
 L'onglet **Écosystème** est le cœur : c'est là qu'apparaissent ComponentHub,
-MeteoHub, SiteWatch, GatewayLab et les services, à mesure qu'ils s'annoncent. Un
+MeteoHub, SiteWatch et les services, à mesure qu'ils s'annoncent. Un
 service qui déclare une interface web y affiche un lien qui **pointe directement
 vers lui** - morfMonitor observe et référence, il ne relaie rien.
 
