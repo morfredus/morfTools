@@ -20,7 +20,7 @@ compiling them (see docs/WORKFLOW-PACKAGING.md). Three kinds of project:
   service     provider morfdeploy: `service.py package --target ...`
   firmware    PlatformIO (pio run -e <env>)
 
-Build dependencies are read from the project's CMakeLists.txt (find_package), never
+Build dependencies are read from the project's CMakeLists.txt and cmake/*.cmake, never
 listed by hand. Nothing is written without --write.
 
     python3 scripts/gen-ci-workflows.py [--only NAME ...] [--write] [--bump] [--root DIR]
@@ -59,8 +59,9 @@ def read(path: Path) -> str:
 
 
 def cmake_needs(root: Path) -> tuple[set, set]:
-    """(Qt components, third-party libraries) the project's CMakeLists.txt asks for."""
+    """(Qt components, third-party libraries) the project's CMake files ask for."""
     text = read(root / "CMakeLists.txt")
+    text += "".join(read(p) for p in sorted((root / "cmake").glob("*.cmake")))
     qt, libs = set(), set()
     for match in re.finditer(r"find_package\(\s*Qt6\b([^)]*)\)", text, re.I):
         qt.update(re.findall(r"\b[A-Z][A-Za-z]+\b", match.group(1).replace("REQUIRED", "")
@@ -72,6 +73,9 @@ def cmake_needs(root: Path) -> tuple[set, set]:
             libs.add(name)
     if re.search(r"pkg_check_modules\([^)]*libssh2", text, re.I):
         libs.add("libssh2")
+    # Embedded Sillage engine: its find_package(SQLite3) sits in third_party, not read here.
+    if "SILLAGE_SYSTEM_SQLITE" in text:
+        libs.add("sqlite3")
     if "pkg_check_modules" in text:
         libs.add("pkgconfig")
     return qt, libs
@@ -300,7 +304,7 @@ jobs:"""]
             preset: {preset}
             build_dir: {bdir}""")
         out.append(f"""    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install build dependencies
         run: |
@@ -336,7 +340,7 @@ jobs:"""]
 
       - name: Keep the test log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ctest-log-${{{{ matrix.preset }}}}
           path: |
@@ -362,7 +366,7 @@ def windows_job(job: str, title: str, p: Project, bdir: str, package: bool) -> s
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: MSYS2 UCRT64 toolchain
         uses: msys2/setup-msys2@v2
@@ -399,7 +403,7 @@ def windows_job(job: str, title: str, p: Project, bdir: str, package: bool) -> s
           git config --global --add safe.directory '*'
           python3 service.py package --target windows-x86_64-zip --out dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: """ + f"{p.slug}-windows" + """
           path: dist/*.zip
@@ -417,7 +421,7 @@ def windows_job(job: str, title: str, p: Project, bdir: str, package: bool) -> s
           }}
           ./scripts/windows/package-win.ps1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: {p.slug}-windows
           path: |
@@ -476,12 +480,12 @@ jobs:"""
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build, test and package in Debian Trixie
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:trixie \\
             bash scripts/ci/build-deb-container.sh linux
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: {p.slug}-deb-amd64
           path: dist/*.deb
@@ -495,12 +499,12 @@ jobs:"""
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build, test and package in Debian Trixie arm64
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:trixie \\
             bash scripts/ci/build-deb-container.sh linux-arm64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: {p.slug}-deb-arm64
           path: dist/*.deb
@@ -583,13 +587,13 @@ def firmware_steps(p: Project, package: bool) -> str:
                   "      - name: Placeholder secrets\n"
                   "        run: cp include/secrets_example.h include/secrets.h\n\n")
     steps = f"""    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.platformio
           key: pio-${{{{ runner.os }}}}-${{{{ hashFiles('platformio.ini') }}}}
@@ -612,7 +616,7 @@ def firmware_steps(p: Project, package: bool) -> str:
           mkdir -p dist
 {copy}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: {p.slug}-firmware
           path: dist/*.bin

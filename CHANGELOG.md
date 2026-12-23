@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.4] - 2026-12-23
+
+### Fixed
+
+- `gen-ci-workflows.py`: the generated workflows use the Node 24 versions of the GitHub Actions (checkout v7, upload-artifact v7, setup-python v7, cache v6), which removes the Node.js 20 deprecation warnings.
+- `gen-ci-workflows.py`: build dependencies are also read from `cmake/*.cmake`, and the embedded Sillage engine brings the SQLite development package. Regenerating morfPhoto no longer drops it.
+
 ## [0.43.3] - 2026-12-18
 
 ### Removed
