@@ -11,6 +11,7 @@
     "morfCollector",
     "morfDeploy",
     "morfGateway",
+    "morfIoT",
     "morfMonitor",
     "morfNotify",
     "morfPackages",
@@ -21,6 +22,7 @@
     "morfTemplateService",
     "morfUpdate",
     "morfDashboard",
+    "morfDesktop",
     "PhotoHub",
     "SiteWatch"
   ],
@@ -33,7 +35,7 @@
     "morfBeacon",
     "morfUpdate"
   ],
-  "_comment_ports": "Ecosystem addressing registry. Single authority over ports: no other file describes the parc plan. Every entry is checked mechanically by 'morf doctor', which reads the port actually declared in 'config' under 'key' and reports any mismatch or collision. Allocate a port HERE first, then write it into the service configuration.",
+  "_comment_ports": "Ecosystem addressing registry. Single authority over ports: no other file describes the parc plan. Every entry is checked mechanically by 'morf doctor', which reads the port actually declared in 'config' under 'key' and reports any mismatch or collision. Allocate a port HERE first, then write it into the service configuration. Since morfBeacon 0.9.0 an allocation is a PREFERRED port: when it is taken at runtime, the server listens on the first free one in 8788-9199 and announces it, so a consumer must read status_port from the beacon instead of relying on this table.",
   "ports": {
     "beaconUdp": 45454,
     "_comment_ranges": "8080 is a historical allocation (morfSync). The 8787-8799 block is reserved for parc SERVICES; use 'ecosystem-check.py .. ecosystem.json next-port' to get the next free one. The 8880-8899 block is reserved for DESKTOP APPLICATIONS (SiteWatch, ComponentHub...) that announce over morfBeacon and expose /status but are not parc services: kept OUT of the service block so an application and a service can never claim the same port on one machine. The 8900-8999 block is reserved for templates and examples and is ENFORCED: a production project declaring a port from it fails 'morf doctor', and a template-range port may only belong to an entry marked \"template\": true.",
@@ -126,6 +128,13 @@
         "note": "Passerelle generique : decouvre les services du parc (capacites) et relaie leurs donnees en lecture seule. Aucune logique metier."
       },
       {
+        "project": "morfIoT",
+        "http": 8796,
+        "config": "config/morfiot.example.json",
+        "key": "http_port",
+        "note": "Point d'acces unique aux objets connectes (Tuya, Hue, Tado) : API morfiot/1, capacite morfBeacon 'iot_control', page d'administration."
+      },
+      {
         "project": "morfTemplateService",
         "http": 8901,
         "config": "config/morftemplate.example.json",
@@ -163,7 +172,15 @@
         "config": null,
         "key": null,
         "app": true,
-        "note": "Application de bureau, PAS un service du parc. Cartographie du reseau local (Livebox, mesh Deco, clients ; capacite morfBeacon 'network_map') et pilotage des appareils connectes qui le permettent (Tuya). Annonce morfbeacon/1 et expose /status ; le port vit dans le code (src/main.cpp, beaconCfg.statusPort), sans fichier de configuration. Reserve dans l'appRange (8880-8899). Fonctionne seule, sans aucun composant morfSystem."
+        "note": "Application de bureau, PAS un service du parc. Cartographie du reseau local (Livebox, mesh Deco, clients ; capacite morfBeacon 'network_map'). Le pilotage des objets connectes appartient a morfIoT. Annonce morfbeacon/1 et expose /status ; le port vit dans le code (src/main.cpp, beaconCfg.statusPort), sans fichier de configuration. Reserve dans l'appRange (8880-8899). Fonctionne seule, sans aucun composant morfSystem."
+      },
+      {
+        "project": "morfDesktop",
+        "http": 8884,
+        "config": null,
+        "key": null,
+        "app": true,
+        "note": "Application de bureau, PAS un service du parc. Terminal de commande des objets connectes, client de morfIoT (decouvert par 'iot_control'). Annonce morfbeacon/1 et expose /status ; le port vit dans le code (src/main.cpp). Reserve dans l'appRange (8880-8899)."
       }
     ]
   },
@@ -231,7 +248,9 @@
       "morfSensor",
       "morfTemplateService",
       "morfSync",
-      "morfUpdate"
+      "morfUpdate",
+      "morfIoT",
+      "morfDesktop"
     ]
   }
 }

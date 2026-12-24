@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.44.0] - 2026-12-24
+
+### Added
+
+- morfIoT (service, port 8796) and morfDesktop (application, port 8884) join the registry and the
+  vendored copy checks.
+
+### Changed
+
+- A port allocation is now a preferred port: morfBeacon 0.9.0 falls back to a free one at runtime.
+- `gen-ci-workflows.py` installs the Qt Quick development packages when a project asks for them.
+
 ## [0.43.4] - 2026-12-23
 
 ### Fixed

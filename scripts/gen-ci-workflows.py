@@ -43,9 +43,13 @@ TODAY = date.today().isoformat()
 
 # --- build dependency maps (from find_package / Qt components) ----------------------
 QT_APT = {"Charts": "qt6-charts-dev", "SerialPort": "qt6-serialport-dev",
-          "Svg": "qt6-svg-dev", "WebSockets": "qt6-websockets-dev"}
+          "Svg": "qt6-svg-dev", "WebSockets": "qt6-websockets-dev",
+          "Qml": "qt6-declarative-dev", "Quick": "qt6-declarative-dev",
+          "QuickControls2": "qt6-declarative-dev"}
 QT_PACMAN = {"Charts": "qt6-charts", "SerialPort": "qt6-serialport",
-             "Svg": "qt6-svg", "WebSockets": "qt6-websockets"}
+             "Svg": "qt6-svg", "WebSockets": "qt6-websockets",
+             "Qml": "qt6-declarative", "Quick": "qt6-declarative",
+             "QuickControls2": "qt6-declarative"}
 LIB_APT = {"openssl": "libssl-dev", "libssh2": "libssh2-1-dev",
            "nlohmann_json": "nlohmann-json3-dev", "sqlite3": "libsqlite3-dev",
            "zlib": "zlib1g-dev", "pkgconfig": "pkg-config"}
@@ -86,7 +90,7 @@ def apt_packages(root: Path) -> list:
     pkgs = ["cmake", "ninja-build", "g++", "pkg-config", "git", "python3",
             "qt6-base-dev", "qt6-tools-dev", "qt6-tools-dev-tools", "qt6-l10n-tools",
             "libgl1-mesa-dev", "libxkbcommon-dev"]
-    pkgs += [QT_APT[c] for c in sorted(qt) if c in QT_APT]
+    pkgs += dict.fromkeys(QT_APT[c] for c in sorted(qt) if c in QT_APT)
     pkgs += [LIB_APT[x] for x in sorted(libs)]
     if "Sql" in qt:
         pkgs.append("libqt6sql6-sqlite")        # the SQLite driver, needed by the tests
@@ -97,7 +101,7 @@ def pacman_packages(root: Path, service: bool) -> list:
     qt, libs = cmake_needs(root)
     pre = "mingw-w64-ucrt-x86_64-"
     pkgs = [pre + n for n in ("gcc", "cmake", "ninja", "qt6-base", "qt6-tools")]
-    pkgs += [pre + QT_PACMAN[c] for c in sorted(qt) if c in QT_PACMAN]
+    pkgs += dict.fromkeys(pre + QT_PACMAN[c] for c in sorted(qt) if c in QT_PACMAN)
     pkgs += [pre + LIB_PACMAN[x] for x in sorted(libs)]
     if service:
         # git: the packaging refuses to build without proof of the sources' state (provenance).
