@@ -140,7 +140,12 @@ def cmd_pull(workspace: Workspace, project: Project, dry_run: bool = False) -> b
         else:
             print(f"[dry-run] already up to date with origin/{workspace.branch}")
         return True
-    run_net(["git", "pull", "--ff-only", "origin", workspace.branch], cwd=project.path)
+    # Pas de `git pull` : il fusionne ce que liste FETCH_HEAD, et deux chaines de
+    # publication lancees ensemble (Windows et WSL, meme disque) y ecrivent deux
+    # fois -> "Cannot fast-forward to multiple branches". La reference de suivi,
+    # elle, reste unique.
+    run_net(["git", "fetch", "origin", workspace.branch], cwd=project.path)
+    run(["git", "merge", "--ff-only", f"origin/{workspace.branch}"], cwd=project.path)
     return True
 
 

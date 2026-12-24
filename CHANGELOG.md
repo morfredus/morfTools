@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.1] - 2026-12-24
+
+### Fixed
+
+- `morf dev pull` no longer fails with "Cannot fast-forward to multiple branches" when two release
+  chains pull the same clones at once: it fetches, then fast-forwards to the tracking branch.
+
 ## [0.44.0] - 2026-12-24
 
 ### Added
